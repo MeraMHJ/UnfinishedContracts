@@ -1,0 +1,1 @@
+Export from Figma and save images here, then set their paths in ../content.js
