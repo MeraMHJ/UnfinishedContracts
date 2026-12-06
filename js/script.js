@@ -77,7 +77,7 @@ pan.addEventListener('pointermove',e=>{if(!dragging)return;px=ox+e.clientX-sx;py
 ['pointerup','pointercancel'].forEach(t=>pan.addEventListener(t,()=>{dragging=false;pan.classList.remove('drag')}));
 addEventListener('resize',fit);
 document.querySelector('[data-close="t1"]').addEventListener('click',()=>setTimeout(playFolder,350));
-// click outside the artwork closes a popuap page
+// click outside the artwork closes a popup page
 ['cabv','docv','noteov','conf'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.classList.contains('stage'))closeOv(id)}));
 // memos open as bigger notes (a tap, not a drag)
 function openNote(n){const i=[...document.querySelectorAll('.note')].indexOf(n),c=CONTENT.notes[i]||{},a=LOREM.indexOf('Ut enim'),z=LOREM.indexOf('Excepteur'),paras=(c.body&&c.body.length)?c.body:[LOREM.slice(0,a),LOREM.slice(a,z),LOREM.slice(z)];const b=$('bn');b.innerHTML='<i class="pin"></i><h3></h3>';b.querySelector('h3').textContent=n.querySelector('h3').textContent;paras.forEach(t=>{const p=document.createElement('p');p.textContent=t;b.appendChild(p)});openOv('noteov')}

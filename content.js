@@ -19,7 +19,7 @@ const CONTENT = {
     button: "click to continue",
     drag: "NAVIGATE BY DRAGGING"
   },
-  // one entry per memoa on the corkboard, in the order they appear in index.html
+  // one entry per memo on the corkboard, in the order they appear in index.html
   // body: [] shows lorem ipsum. Or write paragraphs: body: ["First paragraph", "Second"]
   notes: [
     { title: "Unfinished Contracts",      body: ["Unfinished Contracts is an IP project set in modern Indonesia centering around Clara Wibisono, a private investor too curious to let discrepancies in the dealings she finds alone. This penchant for curiosity leads her to explore the hidden world beneath all the incidents around her– that seem to be connected to something more-than-real"] },
