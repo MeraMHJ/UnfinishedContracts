@@ -22,9 +22,9 @@ const CONTENT = {
   // one entry per memo on the corkboard, in the order they appear in index.html
   // body: [] shows lorem ipsum. Or write paragraphs: body: ["First paragraph", "Second"]
   notes: [
-    { title: "Wibisono Meridian",      body: [] },
+    { title: "Unfinished Contracts",      body: ["Unfinished Contracts is an IP project set in modern Indonesia centering around Clara Wibisono, a private investor too curious to let discrepancies in the dealings she finds alone. This penchant for curiosity leads her to explore the hidden world beneath all the incidents around her– that seem to be connected to something more-than-real"] },
     { title: "Mysterious Shutdown...", body: [] },
-    { title: "M. Consulting",          body: [] }
+    { title: "A Mysterious Consultant",          body: ["There’s a name that appears quite often in these incidents. ‘M’... sometimes ‘M. Consulting’. Never a full name, just the initial, if that’s even tied to a name. Could be a throwaway, who knows? Either way, they always seem to be involved in these cases somehow."] }
   ],
   cabinetLabel: "clickable \u201cfile cabinet\u201d",
   doorLabel: "OFFICE",

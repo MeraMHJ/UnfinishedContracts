@@ -11,7 +11,7 @@ document.querySelectorAll('.note').forEach((n,i)=>{const c=CONTENT.notes[i];if(c
 // wrap each page's artwork in a fixed-ratio stage that only scales uniformly
 ['r0','r2','r3','cabv','docv'].forEach(id=>{const el=$(id),st=document.createElement('div');st.className='stage';[...el.children].filter(c=>!c.classList.contains('back-btn')).forEach(c=>st.appendChild(c));el.appendChild(st)});
 const folderTxt=document.querySelector('#r0 .lt');
-(function(){const w=(LOREM+LOREM+LOREM).split(' ');const lines=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>36){lines.push(l);l=x}else l=(l+' '+x).trim()});folderTxt.textContent='';lines.slice(0,15).forEach((t,i)=>{const s=document.createElement('span');s.className='ln';s.textContent=t;s.style.setProperty('--i',i);folderTxt.appendChild(s)})})();
+(function(){const w = ("Wibisono Meridian\nA private equity firm that is frequently seen in ‘incidents’ with… less than obvious causes. You’d think they were cursed, with the amount of ‘failed’ projects they’re present at.").split(' ');const lines=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>36){lines.push(l);l=x}else l=(l+' '+x).trim()});folderTxt.textContent='';lines.slice(0,15).forEach((t,i)=>{const s=document.createElement('span');s.className='ln';s.textContent=t;s.style.setProperty('--i',i);folderTxt.appendChild(s)})})();
 function playFolder(){folderTxt.classList.remove('go');void folderTxt.offsetWidth;folderTxt.classList.add('go')}
 const rooms=[...document.querySelectorAll('.room')];
 // ---- images from content.js (empty path = keep placeholder shape) ----
