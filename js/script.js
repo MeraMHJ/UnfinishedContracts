@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 
 const sounds = {
-  bgm: new Audio('assets/bgm.mp3?v=2'),
+  bgm: new Audio('assets/2bgm.mp3'),
   paper: new Audio('assets/paper swish.mp3'),
   drag: new Audio('assets/drag.mp3'),
   cabinetOpen: new Audio('assets/cabinet open.mp3'),
