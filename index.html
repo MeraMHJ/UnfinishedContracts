@@ -9,19 +9,7 @@
 </head>
 <body>
 
-<!--
-  ============================================================
-  HOW THIS FILE WORKS
-  ------------------------------------------------------------
-  * ALL WORDING lives in this file. Search for the text and change it.
-  * IMAGES: add  data-img="assets/your-image.png"  to any element
-    marked "data-img" below. Empty "" = keeps the grey placeholder shape.
-  * POSITIONS: inline style="left:..%; top:..%" are percentages of the
-    1000 x 712 Figma frame (x/1000, y/712).
-  * Colors, sizes, fonts  ->  css/style.css
-  * Behaviour (arrows, dragging, popups)  ->  js/script.js
-  ============================================================
--->
+
 
 <!-- SPOTLIGHT: the dark vignette that follows the mouse (styled in css, moved in js) -->
 <div id="vig" aria-hidden="true"></div>
@@ -31,26 +19,33 @@
 <div id="disc">
   <div>
     <h1>DISCLAIMER</h1>
-    <p>Optimized for desktop devices; some features may not be available on mobile devices.</p>
+    <p class="notice" id="desktopNotice">
+      <img src="assets/desktop.svg" alt="">
+      <span>Optimized for desktop devices; some features may not be available on mobile devices.</span>
+    </p>
+    <p class="notice notice-audio">
+      <img src="assets/audio.svg" alt="">
+      <span>For the best experience, enable audio and use headphones.</span>
+    </p>
     <button class="btn" id="agree">AGREE</button>
   </div>
 </div>
 
 
-<!-- ================= 2. MAIN PAGE ================= -->
+
 <div id="app">
 
-  <!-- Navigation arrows. The 4 rooms loop forever (see "room loop" in script.js) -->
+  
   <button class="arrow" id="prev" aria-label="Previous room"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 5l-7 7 7 7"/></svg></button>
   <button class="arrow" id="next" aria-label="Next room"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 5l7 7-7 7"/></svg></button>
 
   <!-- ---------- ROOM 1: folder ---------- -->
-  <section class="room on" id="r0" aria-label="Room 1: folder" data-img="assets/room.jpg">
+  <section class="room on" id="r0" aria-label="Room 1: folder" data-img="assets/bg web.png">
     <div class="stage">         
-      <div class="folder-reveal-image" id="folderReveal" data-img="assets/231.jpg" role="img" aria-label="Revealed image">
-        <span class="folder-image-hint">Newspaper"</span>
+      <div class="folder-reveal-image" id="folderReveal" data-img="assets/Newspaper Web.png" role="img" aria-label="Newspaper">
+        <span class="folder-image-hint">Open file</span>
       </div>
-      <div class="folder" id="folderButton" data-img="" role="button" tabindex="0" aria-expanded="false" aria-controls="folderReveal" aria-label="Reveal folder contents">
+      <div class="folder" id="folderButton" data-img="assets/starting folder.png" role="button" tabindex="0" aria-expanded="false" aria-controls="folderReveal" aria-label="Reveal folder contents">
         <div class="back"></div>
         <div class="front">
           <div class="lt" id="folderText">
@@ -62,21 +57,17 @@
     </div>
   </section>
 
-  <!-- ---------- ROOM 2: corkboard (drag to pan) ---------- -->
-  <section class="room" id="r1" aria-label="Room 2: corkboard">
-    <div id="pan" data-img="assets/Texturelabs_Wood_228L.jpg">                            <!-- data-img = the big pannable board picture -->
-      <svg id="strings"><polyline id="line" fill="none" stroke="#000" stroke-width="2"/></svg>
+  <!-- ---------- CORKBOARD: opened from the placeholder in Room 2 ---------- -->
+  <div class="ov board-overlay" id="boardv" role="dialog" aria-modal="true" aria-label="Corkboard">
+    <button class="back-btn board-back" data-close="boardv" aria-label="Back to rooms">← BACK</button>
+    <div id="pan" data-img="assets/corkboard.png">                            <!-- data-img = the big pannable board picture -->
+      <svg id="strings">
+        <polyline id="line-outline" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline id="line" fill="none" stroke="#b32626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
 
-      <!--
-        MEMOS. Click opens a bigger version.
-        - style left/top = position on the board (%)
-        - the small <p class="lt"> is the preview on the board
-        - everything inside <div class="note-full"> is the text in the popup
-        - data-img = small memo picture,  data-img-large = popup picture
-        - the string connects memos in this order. Add data-string="no" to a memo to leave it out.
-        To add a memo: copy one whole <div class="note"> block and change left/top.
-      -->
-      <div class="note" style="left:14%;top:22%" tabindex="0" role="button" data-img="assets/Texturelabs_Paper_377S" data-img-large="assets/Texturelabs_Paper_377S">
+      
+      <div class="note" style="left:14%;top:22%" tabindex="0" role="button" data-img="assets/small memo web.png" data-img-large="assets/big memo web.png">
         <i class="pin"></i>
         <h3>Unfinished Contracts</h3>
         <p class="lt">Unfinished Contracts is an IP project set in modern Indonesia...</p>
@@ -85,7 +76,7 @@
         </div>
       </div>
 
-      <div class="note" style="left:56%;top:38%" tabindex="0" role="button" data-img="assets/Texturelabs_Paper_377S" data-img-large="assets/Texturelabs_Paper_377S">
+      <div class="note" style="left:56%;top:38%" tabindex="0" role="button" data-img="assets/small memo web.png" data-img-large="assets/big memo web.png">
         <i class="pin"></i>
         <h3>Mysterious Shutdown...</h3>
         <p class="lt">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>
@@ -96,7 +87,7 @@
         </div>
       </div>
 
-      <div class="note" style="left:14%;top:58%" tabindex="0" role="button" data-img="assets/Texturelabs_Paper_377S" data-img-large="assets/Texturelabs_Paper_377S">
+      <div class="note" style="left:14%;top:58%" tabindex="0" role="button" data-img="assets/small memo web.png" data-img-large="assets/big memo web.png">
         <i class="pin"></i>
         <h3>M. Consulting</h3>
         <p class="lt">There’s a name that appears quite often in these incidents...</p>
@@ -106,25 +97,27 @@
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ---------- ROOM 3: file cabinet ---------- -->
-  <section class="room" id="r2" aria-label="Room 3: file cabinet"data-img="assets/room.jpg">
+  <!-- ---------- ROOM 2: file cabinet and corkboard entrance ---------- -->
+  <section class="room" id="r1" aria-label="Room 2: file cabinet" data-img="assets/bg web.png">
     <div class="stage">
       <!-- Cabinet size/position: --cab-* values at the top of css/style.css. The whole cabinet opens on click. -->
-      <div class="cab" id="openCab" role="button" tabindex="0" aria-label="Open file cabinet" data-img="assets/cabinet.png.jpg">
+      <div class="cab" id="openCab" role="button" tabindex="0" aria-label="Open file cabinet" data-img="assets/cabinet web.png">
         <div class="dr"></div>
         <div class="dr hot">clickable “file cabinet”</div>
         <div class="dr"></div>
       </div>
+      <button class="board-entry" id="openBoard" data-img="assets/click corkboard.png" aria-label="Open corkboard" aria-haspopup="dialog" aria-controls="boardv">
+      </button>
     </div>
   </section>
 
-  <!-- ---------- ROOM 4: office door ---------- -->
-  <section class="room" id="r3" aria-label="Room 4: office door"data-img="assets/room.jpg">
+  <!-- ---------- ROOM 3: office door ---------- -->
+  <section class="room" id="r2" aria-label="Room 3: office door" data-img="assets/bg web.png">
     <div class="stage">
       <!-- Door size/position: --door-* values at the top of css/style.css. Clicking opens the "go to game" popup. -->
-      <button class="door" id="door" aria-label="Office door" data-img="assets/door.jpg">
+      <button class="door" id="door" aria-label="Office door" data-img="assets/door web.png">
         <div class="pl"><span>OFFICE</span></div>
         <div class="pl2"></div>
         <div class="knob"></div>
@@ -132,12 +125,10 @@
     </div>
   </section>
 
-</div><!-- /#app -->
+</div>
 
 
-<!-- ================= 3. POPUPS (all hidden until opened) ================= -->
 
-<!-- Tutorial: arrows (shows once after AGREE) -->
 <div class="ov tut" id="t1">
   <div class="card">
     <p>Navigate the rooms by clicking the arrows left and right.</p>
@@ -145,7 +136,7 @@
   </div>
 </div>
 
-<!-- Tutorial: drag hint (small, fades away by itself the first time you reach the corkboard) -->
+
 <div class="hintpop" id="t2" role="status">
   <svg viewBox="0 0 64 64" aria-hidden="true">
     <path d="M8 20V8h10M56 44v12H46M8 44v12h6"/><rect x="18" y="16" width="20" height="30"/>
@@ -154,51 +145,63 @@
   <span>NAVIGATE BY DRAGGING</span>
 </div>
 
-<!-- Enlarged memo (content is filled in from the clicked memo) -->
+
 <div class="ov" id="noteov">
   <button class="back-btn" data-close="noteov" aria-label="Close note">←</button>
   <div class="stage"><article class="bignote" id="bn" data-img=""></article></div>
 </div>
 
-<!-- File cabinet opened: 3 files. Click outside the cabinet to close. -->
+
 <div class="ov" id="cabv">
   <button class="back-btn" data-close="cabv" aria-label="Back">←</button>
   <div class="stage" data-img="">
-    <div class="shelf" data-img="assets/cabinet.png.jpg"></div>
-    <!-- Replace each empty data-img with an image path to use an image instead of the placeholder file. Recommended ratio: 0.78:1 (for example 1560x2000). -->
-    <button class="pf" style="left:12%;top:40%;--r:-12deg;transform:rotate(-12deg)" data-open="docv" data-img="" aria-label="Open file 1">
-      <i class="av"></i><p class="lt">Lorem ipsum dolor sit amet consectetur.</p>
-      <p class="lt b">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+  <div class="shelf" data-img="assets/cabinet web.png"></div>
+  
+    <button class="pf" style="left:8%;top:37%;--r:-8deg;transform:rotate(-8deg)" data-open="docv" data-file-content="file-copy-m" data-img="assets/cabinet folder m.png" data-img-open="assets/cabinet folder open m.png" aria-label="Open M. Consulting file">
+      <span class="file-label">M. Consulting</span>
     </button>
-    <button class="pf" style="left:38%;top:18%;--r:-3deg;transform:rotate(-3deg)" data-open="docv" data-img="" aria-label="Open file 2">
-      <i class="av"></i><p class="lt">Lorem ipsum dolor sit amet consectetur.</p>
-      <p class="lt b">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <button class="pf" style="left:38%;top:21%;--r:0deg;transform:rotate(0deg)" data-open="docv" data-file-content="file-copy-clara" data-img="assets/cabinet folder clara.png" data-img-open="assets/cabinet folder open clara.png" aria-label="Open Clara file">
+      <span class="file-label">Clara Wibisono</span>
     </button>
-    <button class="pf" style="left:56%;top:46%;--r:15deg;transform:rotate(15deg)" data-open="docv" data-img="" aria-label="Open file 3">
-      <i class="av"></i><p class="lt">Lorem ipsum dolor sit amet consectetur.</p>
-      <p class="lt b">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <button class="pf" style="left:68%;top:37%;--r:8deg;transform:rotate(8deg)" data-open="docv" data-file-content="file-copy-leo" data-img="assets/cabinet folder leo.png" data-img-open="assets/cabinet folder open leo.png" aria-label="Open Leo file">
+      <span class="file-label">Leo Prasetyo</span>
     </button>
   </div>
 </div>
 
-<!-- A file opened: stack of papers. Click outside the panel to close. -->
+
 <div class="ov" id="docv">
   <button class="back-btn" data-close="docv" aria-label="Back">←</button>
   <div class="stage" data-img="">
     <div class="sheet" data-img="">
-      <div class="cd" style="left:8%;top:10%;width:68%;height:28%" data-img=""><p class="lt">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p></div>
-      <div class="cd" style="left:20%;top:36%;width:68%;height:28%" data-img=""><i class="av"></i><p class="lt">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p></div>
-      <div class="cd" style="left:4%;top:62%;width:60%;height:28%" data-img=""><p class="lt">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></div>
+    <div class="file-copy">
+    </div>
     </div>
   </div>
+
+  <template id="file-copy-m">
+    <p class="file-summary">'M', or more commonly known as 'M. Consulting' acts as a consultant frequently seen around these 'incidents.'</p>
+    <p class="file-details">They seem to be running as a consultant towards any individuals that may be involved in these incidents. Whether they are the root of the problem or not is yet to be seen as we cannot confirm their true intentions.</p>
+  </template>
+  <template id="file-copy-clara">
+    <p class="file-summary">Clara Wibisono. Managing Director of Wibisono Meridian. Heir and current Managing Director of Wibisono Meridian, private equity firm.</p>
+    <p class="file-details">While she works as a private equity investor, she is also known for her involvement in various business ventures and her leadership in the corporate world. Although interestingly, she has been recorded annecodtaly in several incidents as present. Whether she is a key player in these incidents or just a bystander remains to be determined.</p>
+  </template>
+  <template id="file-copy-leo">
+    <p class="file-summary">Leo Prasetyo. Head of Wibisono Meridian's security department.</p>
+    <p class="file-details">He is personally responsible for the security of Clara Wibisono and ensures her safety in the event of any potential threats or incidents. Meaning, he is always present in the incidents, making it suspicious whenever Clara arrives without him. There are few instances where he has been seen without her, which raises questions about where and why he might be absent.</p>
+  </template>
 </div>
 
-<!-- Door confirm. Put the real game link in the SIGN HERE href (replace "#"). -->
+
 <div class="ov" id="conf">
   <div class="modal">
     <button class="x" data-close="conf" aria-label="Back">←</button>
-    <p>confirm go to game?<br>will open new site.</p>
-    <a href="https://meramhj.github.io/UnfinishedContract/" id="sign" target="_blank" rel="noopener">SIGN HERE</a>
+    <p>Would you like to go to the game?<br>This will open new site.</p>
+    <div class="signature">
+      <a href="https://meramhj.github.io/UnfinishedContract/" id="sign" target="_blank" rel="noopener">SIGN HERE</a>
+      <span class="signature-line" aria-hidden="true"></span>
+    </div>
   </div>
 </div>
 

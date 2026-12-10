@@ -1,13 +1,7 @@
-/* ==========================================================
-   style.css - look and layout
-   Sections:  1 Settings  2 Base  3 Stage + spotlight  4 Disclaimer
-              5 Rooms (bg colors)  6 Room 1 folder  7 Room 2 corkboard
-              8 Room 3 cabinet  9 Room 4 door  10 Popups  11 Arrows
-              12 Image mode  13 Reduced motion
-   ========================================================== */
+/* room viewer styles */
 
 
-/* ---------- 1. SETTINGS (easy things to tweak) ---------- */
+/* fonts */
 @font-face{
   font-family:"The Seasons";
   src:url("../assets/theseasons-reg.woff2") format("woff2");
@@ -45,7 +39,7 @@
 }
 
 :root{
-  /* Colors */
+  /* colors */
   --ink:#111;
   --dark-green:#003231;
   --paper:#fafafa;
@@ -59,11 +53,11 @@
   --font-display:"The Seasons","Bodoni MT",Didot,Georgia,serif;
   --font-body:"EB Garamond",Georgia,"Times New Roman",serif;
 
-  /* Figma positions, as % of the 1000 x 712 frame (x/1000, y/712, w/1000, h/712) */
-  --cab-x:59.3%;  --cab-w:34.5%;  --cab-h:70.5%;     /* file cabinet in room 3 */
-  --door-x:28.8%; --door-y:11.7%; --door-w:42.3%;    /* door in room 4 */
+  /* positions use the stage dimensions */
+  --cab-x:59.3%;  --cab-w:34.9%;  --cab-h:70.5%;     /* cabinet position and size */
+  --door-x:28.8%; --door-y:11.7%; --door-w:42.3%;    /* door position and size */
 
-  /* Set automatically by script.js. Do not edit. */
+  /* set by the script */
   --k:1;
 
   color-scheme:light;
@@ -73,89 +67,102 @@
 }
 
 
-/* ---------- 2. BASE ---------- */
+/* base styles */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);overflow:hidden}
 button{font:inherit;cursor:pointer}
+button,[role="button"],a,.note{transition:scale .2s ease}
+button:hover,[role="button"]:hover,a:hover,.note:hover{scale:1.025}
 :focus-visible{outline:2px solid var(--brass-yellow);outline-offset:3px}
 h1,h2,h3{font-family:var(--font-display)}
 .btn{background:var(--brass-yellow);color:var(--ink);border:0;padding:.35em .7em;font-size:1.3rem;letter-spacing:.02em}
 .btn:hover{background:var(--paper)}
-.lt{font-size:.75rem;line-height:1.35;color:var(--ink);margin:0;overflow:hidden}   /* all small "lorem" text */
+.lt{font-size:.75rem;line-height:1.35;color:var(--ink);margin:0;overflow:hidden}   /* small text */
 
 
-/* ---------- 3. STAGE + SPOTLIGHT ---------- */
-/* Every room's artwork sits on a fixed 1000 x 712 "stage" that only scales (never stretches).
-   If your Figma frame is a different size, change 1000/712 here AND in script.js (STAGE_W / STAGE_H). */
+/* stage and spotlight */
+/* each room uses a fixed stage that keeps its proportions */
 .stage{position:absolute;left:50%;top:50%;width:1000px;height:712px;transform:translate(-50%,-50%) scale(var(--k,1))}
 
-/* Dark vignette that follows the mouse. Edit the rgba() numbers to make it lighter/darker,
-   the "65% 75%" to change the size of the lit area. */
+/* the vignette follows the pointer */
 #vig{position:fixed;inset:0;z-index:40;pointer-events:none;
   background:radial-gradient(ellipse 65% 75% at var(--mx,50%) var(--my,50%),
     rgba(0,0,0,0) 15%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.8) 100%)}
 
 
-/* ---------- 4. DISCLAIMER + MAIN PAGE FADE ---------- */
+/* intro fade */
 #disc{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--paper);text-align:center;transition:opacity 1.4s ease}
 #disc.out{opacity:0;pointer-events:none}
 #disc h1{font-size:clamp(2.6rem,7vw,4.5rem);font-weight:400;margin:0 0 .4em;line-height:1.1}
 #disc p{margin:0 0 2rem;font-size:clamp(.95rem,1.5vw,1.15rem);line-height:1.4}
+#disc .notice{display:flex;align-items:center;justify-content:center;gap:.75rem;max-width:90vw;margin:0 auto .75rem}
+#disc .notice img{width:2rem;height:2rem;object-fit:contain;flex:none}
+#disc .notice span{text-align:left}
+#disc .notice-audio{margin-bottom:2rem}
+@media (min-width:768px){#desktopNotice{display:none}}
 #app{position:relative;width:100%;height:100%;overflow:hidden;opacity:0;transition:opacity 1.4s ease}
 #app.in{opacity:1}
 
 
-/* ---------- 5. ROOMS (background colors + slide animation) ---------- */
+/* rooms */
 .room{position:absolute;inset:0;transform:translateX(100%);transition:transform .65s cubic-bezier(.6,.05,.25,1);visibility:hidden;overflow:hidden}
 .room.on{visibility:visible}
 #r0{background:var(--paper);transform:translateX(0)} /* room 1 */
 #r1{background:var(--dark-green)}                    /* room 2 */
-#r2{background:var(--paper)}                         /* room 3 */
-#r3{background:var(--canvas-green)}                  /* room 4 */
+#r2{background:var(--canvas-green)}                  /* room 3 */
 
 
-/* ---------- 6. ROOM 1: FOLDER ---------- */
-.folder-reveal-image{position:absolute;z-index:1;left:62%;top:50%;width:320px;height:410px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%) translateX(-180px) scale(.96);opacity:0;pointer-events:none;background:linear-gradient(135deg,var(--paper),var(--brass-yellow));border:2px dashed var(--dark-green);box-shadow:0 10px 24px rgba(0,50,49,.24);transition:transform .7s cubic-bezier(.6,.05,.25,1),opacity .45s ease}
+/* first room */
+.folder-reveal-image{position:absolute;z-index:1;left:62%;top:50%;width:380px;height:281px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%) translate(-80px,64px) rotate(-4deg);opacity:1;pointer-events:none;background:linear-gradient(135deg,var(--paper),var(--brass-yellow));border:2px dashed var(--dark-green);box-shadow:0 10px 24px rgba(0,50,49,.24);transition:transform .7s cubic-bezier(.6,.05,.25,1),opacity .45s ease}
 .folder-image-hint{font: .9rem/1.6 var(--font-body);color:var(--dark-green);text-align:center}
 .folder-reveal-image.has-img{border:0;box-shadow:0 10px 24px rgba(0,0,0,.24)}
 .folder-reveal-image.has-img .folder-image-hint{display:none}
-.folder{position:absolute;z-index:2;left:50%;top:50%;width:300px;aspect-ratio:.72;transform:translate(-50%,-50%);cursor:pointer;transition:left .7s cubic-bezier(.6,.05,.25,1)}
+.folder{position:absolute;z-index:2;left:50%;top:50%;width:300px;aspect-ratio:.72;transform:translate(-50%,-50%);cursor:pointer;transition:left .7s cubic-bezier(.6,.05,.25,1),scale .2s ease}
 .stage.folder-open .folder{left:32%}
 .stage.folder-open .folder-reveal-image{transform:translate(-50%,-50%);opacity:1}
 .folder .back,.folder .front{position:absolute;border:1px solid var(--ink);border-radius:6px;background:var(--paper)}
 .folder .back{background:var(--canvas-green)}
 .folder .back{inset:3% -9% -3% 9%;transform:rotate(3deg)}
-.folder .front{inset:0;background:var(--paper);padding:14% 10%}
+.folder .front{inset:0;background:var(--paper);padding:14% 20% 14% 10%}
 .folder .front .lt{height:100%;font-size:1rem}
+.folder.has-img{aspect-ratio:380 / 488;background-size:contain;background-position:center;background-repeat:no-repeat}
 .folder-line{display:block;opacity:0}
 .folder-title{margin-bottom:.65em;font-family:var(--font-display);font-weight:600}
-.folder-copy{text-align:justify}
-.folder-copy .folder-line{white-space:nowrap;text-align:justify;text-align-last:justify}
-.folder-copy .folder-line:last-child{text-align:left;text-align-last:left}
+.folder-copy{text-align:left}
+.folder-copy .folder-line{white-space:nowrap;text-align:left}
 .go#folderText .folder-line{animation:lnIn .8s ease forwards;animation-delay:calc(var(--i)*.24s)}
 @keyframes lnIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 
-/* ---------- 7. ROOM 2: CORKBOARD ---------- */
+/* corkboard */
 #pan{position:absolute;left:0;top:0;width:1700px;height:1210px;transform-origin:0 0;cursor:grab;touch-action:none;background:var(--canvas-green)}
+#pan.has-img{background-size:cover;background-position:center;background-repeat:no-repeat}
 #pan.drag{cursor:grabbing}
 #pan svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.note{position:absolute;width:270px;background:var(--paper);border:1px solid var(--dark-green);padding:22px 14px 14px;user-select:none;cursor:pointer;transition:filter .2s}
+.board-overlay{background:transparent}
+.board-overlay .back-btn{z-index:2}
+.board-overlay .board-back{background:var(--dark-green);border:2px solid var(--brass-yellow);border-radius:4px;color:var(--paper);font-size:1rem;font-weight:600;letter-spacing:.06em;padding:.45em .75em}
+.board-entry{position:absolute;left:2.5%;top:13.5%;width:46%;height:40.5%;padding:0;background:transparent;border:0;transition:filter .2s,scale .2s}
+.board-entry.has-img{background-color:transparent;background-size:contain;background-position:center;background-repeat:no-repeat}
+.board-entry:hover{filter:brightness(1.08)}
+.note{position:absolute;width:270px;background:var(--paper);border:1px solid var(--dark-green);padding:22px 14px 14px;user-select:none;cursor:pointer;transition:filter .2s,scale .2s}
 .note:hover{filter:brightness(1.1)}
+.note.has-img{background-color:transparent;background-size:100% 100%;border:0;padding:24px 22px 12px}
+.note.has-img .pin{display:none}
 .note h3{margin:0 0 6px;font-size:.95rem;font-weight:500;color:var(--ink);border-bottom:1px solid var(--dark-green);padding-bottom:2px}
 .note .lt{height:90px}
 .pin{position:absolute;top:-8px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--brass-yellow);border:1px solid var(--dark-green);transform:translateX(-50%)}
 
 
-/* ---------- 8. ROOM 3: FILE CABINET ---------- */
+/* second room */
 .cab{position:absolute;left:var(--cab-x);bottom:0;width:var(--cab-w);height:var(--cab-h);background:var(--dark-green);padding:2.2%;display:flex;flex-direction:column;gap:2.5%;cursor:pointer}
 .cab .dr{flex:30;background:var(--canvas-green);border:2px solid var(--dark-green)}   /* top drawer */
-.cab .dr.hot{flex:32;background:var(--brass-yellow);border:1px solid var(--dark-green);color:var(--ink);font-size:1.15rem;line-height:1.1;display:flex;align-items:center;justify-content:center;text-align:center;padding:.4em} /* clickable drawer */
+.cab .dr.hot{flex:32;background:var(--brass-yellow);border:1px solid var(--dark-green);color:var(--ink);font-size:1.15rem;line-height:1.1;display:flex;align-items:center;justify-content:center;text-align:center;padding:.4em} /* active drawer */
 .cab .dr.hot:hover{background:var(--paper)}
 .cab .dr:last-child{flex:38}                                                          /* bottom drawer */
 
 
-/* ---------- 9. ROOM 4: DOOR ---------- */
+/* third room */
 .door{position:absolute;left:var(--door-x);top:var(--door-y);bottom:0;width:var(--door-w);background:var(--dark-green);border:0;padding:0;color:var(--paper);display:block}
 .door:hover{background:var(--canvas-green)}
 .door .pl{position:absolute;left:10.2%;top:4.7%;width:79%;height:56%;background:var(--canvas-green);border:3px solid var(--brass-yellow);display:flex;align-items:center;justify-content:center}
@@ -164,18 +171,18 @@ h1,h2,h3{font-family:var(--font-display)}
 .door .knob{position:absolute;left:91.7%;top:65%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--brass-yellow)}
 
 
-/* ---------- 10. POPUPS ---------- */
+/* popups */
 .ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center}
 .ov.show{display:flex;animation:fade .4s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .back-btn{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:max(16px,env(safe-area-inset-top,0px));background:none;border:0;color:var(--white);font-size:1.8rem;padding:.2em .4em}
 
-/* Arrow tutorial card */
+/* navigation help */
 .tut{background:var(--popup-backdrop)}
 .card{background:var(--paper);color:var(--ink);border:2px solid var(--canvas-green);padding:3rem 3.5rem;text-align:center;font-size:1.5rem;line-height:1.15;max-width:90vw;width:min(520px,90vw)}
 .card p{margin:0 0 1.6rem}
 
-/* Drag hint (small popup that fades by itself) */
+/* drag hint */
 .hintpop{position:fixed;left:50%;bottom:9%;z-index:46;transform:translate(-50%,10px);display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1rem 1.8rem 1.1rem;background:rgba(0,50,49,.9);color:var(--paper);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;letter-spacing:.18em;font-size:1rem;text-align:center}
 .hintpop.show{opacity:1;transform:translate(-50%,0)}
 .hintpop svg{width:64px;height:64px;fill:none;stroke:var(--brass-yellow);stroke-width:1.5}
@@ -183,69 +190,77 @@ h1,h2,h3{font-family:var(--font-display)}
 .hintpop .hand{animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,6px)}}
 
-/* Enlarged memo */
+/* full memo */
 #noteov{background:var(--popup-backdrop)}
 .bignote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;background:var(--paper);border:1px solid var(--dark-green);padding:46px 42px 38px;color:var(--ink);box-shadow:0 12px 40px rgba(0,50,49,.5)}
+.bignote.has-img{width:552px;min-height:488px;background-color:transparent;background-size:100% 100%;padding:82px 58px 48px;box-shadow:none}
+.bignote.has-img .pin{display:none}
 .bignote h3{margin:0 0 16px;font-size:1.9rem;font-weight:500;border-bottom:1px solid var(--dark-green);padding-bottom:6px}
 .bignote p{margin:0 0 .8em;font-size:1.05rem;line-height:1.45;color:var(--ink)}
 .bignote .pin{width:20px;height:20px;top:-10px}
 
-/* File cabinet opened */
+/* open cabinet */
 #cabv{background:var(--popup-backdrop)}
 .shelf{position:absolute;left:var(--cab-x);bottom:0;width:var(--cab-w);height:var(--cab-h);background:var(--canvas-green)}
-.pf{position:absolute;width:190px;aspect-ratio:.78;background:var(--paper);border:1px solid var(--dark-green);padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start;transition:transform .2s}
-.pf:hover{transform:scale(1.05) rotate(var(--r))!important}
-.pf.has-img{padding:0}
+.pf{position:absolute;width:240px;aspect-ratio:.78;background:var(--paper);border:1px solid var(--dark-green);padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start;transition:transform .2s,scale .2s}
+.pf:hover{transform:rotate(var(--r))!important}
+.pf.has-img{background-color:transparent;padding:0}
+.pf.has-img .file-label{position:absolute;left:35%;right:5%;top:12%;color:var(--ink);font:600 1.15rem/1.15 var(--font-display);text-align:left;text-shadow:0 1px 2px var(--paper);pointer-events:none}
+.pf[aria-label="Open Clara file"].has-img .file-label{right:8%;font-size:1rem}
 .pf .lt{width:calc(100% - 44px);height:44px}
 .pf .lt.b{width:100%;height:60%}
-.av{width:34px;height:40px;background:var(--canvas-green);border:1px solid var(--dark-green);position:relative;flex:none} /* placeholder portrait */
+.av{width:34px;height:40px;background:var(--canvas-green);border:1px solid var(--dark-green);position:relative;flex:none} /* portrait placeholder */
 .av:after{content:"";position:absolute;left:50%;top:22%;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1px solid var(--dark-green);transform:translateX(-50%)}
 
-/* A file opened (stack of papers) */
+/* open file */
 #docv{background:var(--popup-backdrop)}
 .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:640px;height:446px;background:var(--paper)}
-.cd{position:absolute;background:var(--paper);border:1px solid var(--dark-green);padding:10px 12px;box-shadow:0 1px 0 rgba(0,50,49,.35)}
-.cd .lt{height:100%}
-.cd .av{position:absolute;right:-12px;top:-14px}
+.sheet.has-img{width:420px;height:539px;background-color:transparent;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+.file-copy{position:absolute;inset:0;color:var(--ink)}
+.file-copy p{position:absolute;margin:0}
+.file-summary{left:35%;right:20%;top:20%;font-size:.85rem;line-height:1.35}
+.file-details{left:17%;right:20%;top:40%;font-size:.95rem;line-height:1.45}
 
-/* Door "go to game" confirm */
+/* game prompt */
 #conf{background:var(--popup-backdrop)}
 .modal{background:var(--paper);color:var(--ink);border:2px solid var(--canvas-green);padding:2.2rem 3rem 1.8rem;text-align:center;font-size:1.2rem;position:relative;min-width:min(330px,86vw)}
 .modal p{margin:0 0 1.6rem;line-height:1.2}
 .modal .x{position:absolute;left:8px;top:4px;background:none;border:0;color:var(--ink);font-size:1.1rem}
-.modal a{color:var(--canvas-green);text-decoration:underline;font-size:1.05rem}
+.signature{width:min(260px,70vw);margin:.8rem auto 0;display:flex;flex-direction:column;align-items:center}
+.modal .signature a{color:var(--canvas-green);text-decoration:none;font-size:1.05rem;font-weight:700;letter-spacing:.12em;padding:.15em .35em}
+.modal .signature a:hover{text-decoration:underline}
+.signature-line{display:block;width:100%;height:1.5rem;border-bottom:1px solid var(--ink);margin-top:.55rem}
 
 
-/* ---------- 11. ARROWS ---------- */
-.arrow{position:fixed;top:50%;z-index:45;width:48px;height:48px;margin-top:-24px;border:0;background:none;color:var(--brass-yellow);display:flex;align-items:center;justify-content:center;opacity:.9;transition:opacity .2s,transform .2s}
-.arrow:hover{opacity:1;transform:scale(1.12)}
+/* nav arrows */
+.arrow{position:fixed;top:50%;z-index:45;width:48px;height:48px;margin-top:-24px;border:0;background:none;color:var(--brass-yellow);display:flex;align-items:center;justify-content:center;opacity:.9;transition:opacity .2s,scale .2s}
+.arrow:hover{opacity:1}
 .arrow svg{width:32px;height:32px;fill:none;stroke:var(--brass-yellow);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(0,50,49,.6))}
 #prev{left:max(18px,env(safe-area-inset-left,0px))}
 #next{right:max(18px,env(safe-area-inset-right,0px))}
 body.lock .arrow{display:none}     /* arrows hide while a popup is open */
 
 
-/* ---------- 12. IMAGE MODE ----------
-   Added automatically by script.js to any element whose data-img="..." is filled in.
-   The grey placeholder shape turns off and the image shows instead. */
+/* image backgrounds */
 .has-img{background-size:cover;background-position:center;background-repeat:no-repeat}
 #r0.has-img{background-size:contain}
+#r1.has-img,#r2.has-img{background-size:contain}
 .folder-reveal-image.has-img{background-size:contain;background-color:transparent;box-shadow:none}
 .folder.has-img .back{display:none}
 .folder.has-img .front{background:transparent;border:0}
-.pf.has-img,.note.has-img,.bignote.has-img,.sheet.has-img,.cd.has-img{border:0}
-.pf.has-img .av,.pf.has-img .lt,.cd.has-img .av{display:none}
+.pf.has-img,.note.has-img,.bignote.has-img,.sheet.has-img{border:0}
+.pf.has-img .av,.pf.has-img .lt{display:none}
 .cab.has-img,.shelf.has-img{background-color:transparent;background-size:contain;background-position:center;background-repeat:no-repeat}
 .cab.has-img{padding:0}
 .cab.has-img .dr{background:transparent;border:0}
-.cab.has-img .dr.hot{color:transparent}            /* drawer stays clickable but invisible */
+.cab.has-img .dr.hot{color:transparent}            /* keep the drawer clickable */
 .cab.has-img .dr.hot:hover{background:transparent}
 .door.has-img{background-color:transparent;background-size:contain;background-position:center;background-repeat:no-repeat}
 .door.has-img .pl,.door.has-img .pl2,.door.has-img .knob{display:none}
 .shelf.has-img{background-color:transparent}
 
 
-/* ---------- 13. REDUCED MOTION (accessibility) ---------- */
+/* reduced motion */
 @media (prefers-reduced-motion:reduce){
   .room{transition:none} #app,#disc{transition:none} .ov.show{animation:none} .go#folderText .folder-line{animation:none;opacity:1}
   .folder,.folder-reveal-image{transition:none}

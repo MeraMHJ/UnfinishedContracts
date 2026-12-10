@@ -1,20 +1,30 @@
-/* ==========================================================
-   script.js - behaviour only. All wording lives in index.html.
-   Sections:
-     1 Settings         6 Room loop (arrows)      
-     2 Scaling          7 Room 1 folder text
-     3 Popups           8 Room 2 corkboard (drag, string, memos)
-     4 Disclaimer       9 Spotlight (mouse)
-     5 Door + cabinet  10 Images (data-img)  /  11 Start
-   ========================================================== */
+// room viewer
 
 const $ = id => document.getElementById(id);
 
-/* ---------- FOLDER REVEAL ---------- */
+const sounds = {
+  bgm: new Audio('assets/bgm.mp3'),
+  paper: new Audio('assets/paper swish.mp3'),
+  drag: new Audio('assets/drag.mp3'),
+  cabinetOpen: new Audio('assets/cabinet open.mp3'),
+  cabinetClose: new Audio('assets/cabinet close.mp3'),
+  doorOpen: new Audio('assets/door open.mp3'),
+  doorClose: new Audio('assets/door close.mp3')
+};
+sounds.bgm.loop = true;
+sounds.bgm.volume = 0.25;
+
+function playSound(sound) {
+  sound.currentTime = 0;
+  sound.play().catch(error => console.error(`Audio playback failed for ${sound.src}`, error));
+}
+
+// folder controls
 const folderButton = $('folderButton');
 const folderStage = folderButton.closest('.stage');
 function toggleFolder() {
   const isOpen = folderStage.classList.toggle('folder-open');
+  playSound(sounds.paper);
   folderButton.setAttribute('aria-expanded', String(isOpen));
   folderButton.setAttribute('aria-label', isOpen ? 'Close folder' : 'Reveal folder contents');
 }
@@ -27,44 +37,64 @@ folderButton.addEventListener('keydown', e => {
 });
 
 
-/* ---------- 1. SETTINGS ---------- */
-const STAGE_W = 1000, STAGE_H = 712;   // your Figma frame size (also in css/style.css .stage)
-const HINT_SECONDS = 4.5;              // how long the "navigate by dragging" hint stays
-const rooms = [...document.querySelectorAll('.room')];   // room order = order in index.html
-const pan = $('pan'), board = $('r1');                   // corkboard room
-let K = 1;                             // current uniform scale (set below)
+
+const STAGE_W = 1000, STAGE_H = 712;   
+const HINT_SECONDS = 4.5;              
+const rooms = [...document.querySelectorAll('.room')];   
+const pan = $('pan'), board = $('boardv');           
+let K = 1;                             
 let current = 0, busy = false, seenHint = false;
 
 
-/* ---------- 2. SCALING ----------
-   Everything scales by one number (K) so shapes never change ratio. */
+
 function fit() {
   K = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H);
   document.documentElement.style.setProperty('--k', K);
-  // the pannable board is bigger than the screen (at least 1700 x 1210)
+
   pan.style.width  = Math.max(1700, innerWidth  / K * 1.5) + 'px';
   pan.style.height = Math.max(1210, innerHeight / K * 1.5) + 'px';
   drawString();
 }
 
 
-/* ---------- 3. POPUPS ----------
-   Any element with class "ov" is a popup. Buttons with data-close="id" close it,
-   buttons with data-open="id" open it. Clicking the empty area around the artwork also closes it. */
-function openPopup(id)  { $(id).classList.add('show'); document.body.classList.add('lock'); }
+function openPopup(id) {
+  if (id === 'cabv') playSound(sounds.cabinetOpen);
+  if (id === 'conf') playSound(sounds.doorOpen);
+  if (id === 'docv' || id === 'noteov') playSound(sounds.paper);
+  $(id).classList.add('show');
+  document.body.classList.add('lock');
+}
 function closePopup(id) {
+  if (id === 'cabv') playSound(sounds.cabinetClose);
+  if (id === 'conf') playSound(sounds.doorClose);
+  if (id === 'docv' || id === 'noteov') playSound(sounds.paper);
   $(id).classList.remove('show');
   if (!document.querySelector('.ov.show')) document.body.classList.remove('lock');
 }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closePopup(b.dataset.close));
-document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openPopup(b.dataset.open));
-// popups that close when you click outside the artwork (add an id here to give another popup this)
-['cabv', 'docv', 'noteov', 'conf'].forEach(id =>
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+  if (b.dataset.open === 'docv') {
+    const template = $(b.dataset.fileContent);
+    const fileCopy = document.querySelector('#docv .file-copy');
+    if (!(template instanceof HTMLTemplateElement) || !fileCopy) {
+      throw new Error(`Missing file content template or container for ${b.getAttribute('aria-label')}.`);
+    }
+    fileCopy.replaceChildren(template.content.cloneNode(true));
+  }
+  if (b.dataset.open === 'docv' && b.dataset.imgOpen) {
+    const sheet = document.querySelector('#docv .sheet');
+    sheet.classList.add('has-img');
+    sheet.style.backgroundImage = `url("${b.dataset.imgOpen}")`;
+  }
+  openPopup(b.dataset.open);
+});
+
+['cabv', 'docv', 'noteov', 'conf', 'boardv'].forEach(id =>
   $(id).addEventListener('click', e => {
     if (e.target === e.currentTarget || e.target.classList.contains('stage')) closePopup(id);
   }));
 
-// small drag hint (not a blocking popup)
+
 function showHint() {
   const h = $('t2');
   h.classList.add('show');
@@ -72,17 +102,18 @@ function showHint() {
 }
 
 
-/* ---------- 4. DISCLAIMER -> MAIN PAGE ---------- */
+
 $('agree').onclick = () => {
-  $('disc').classList.add('out');     // fades out (css: #disc transition)
-  $('app').classList.add('in');       // main page fades in
+  playSound(sounds.bgm);
+  $('disc').classList.add('out');    
+  $('app').classList.add('in');      
   setTimeout(() => { $('disc').style.display = 'none'; openPopup('t1'); }, 1300);
 };
-// folder text starts fading in once the arrow tutorial is dismissed
+
 document.querySelector('[data-close="t1"]').addEventListener('click', () => setTimeout(playFolder, 350));
 
 
-/* ---------- 5. DOOR + CABINET ---------- */
+
 $('openCab').onclick = () => openPopup('cabv');
 $('openCab').addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
@@ -90,8 +121,18 @@ $('openCab').addEventListener('keydown', e => {
     openPopup('cabv');
   }
 });
+$('openBoard').onclick = () => {
+  playSound(sounds.drag);
+  openPopup('boardv');
+  centerBoard();
+  drawString();
+  if (!seenHint) {
+    seenHint = true;
+    showHint();
+  }
+};
 $('door').onclick    = () => openPopup('conf');
-// SIGN HERE: put the real link in index.html (<a id="sign" href="...">). "#" = placeholder.
+
 $('sign').onclick = e => {
   if ($('sign').getAttribute('href') === '#') {
     e.preventDefault();
@@ -100,37 +141,49 @@ $('sign').onclick = e => {
 };
 
 
-/* ---------- 6. ROOM LOOP (arrows) ----------
-   Rooms wrap around: after the last room comes the first, and vice versa.
-   dir = +1 (next) or -1 (previous). */
+
 function go(dir) {
   if (busy || document.body.classList.contains('lock')) return;
+  playSound(sounds.drag);
   busy = true;
   const next = (current + dir + rooms.length) % rooms.length;
   const from = rooms[current], to = rooms[next];
   to.style.transition = 'none';
-  to.style.transform = `translateX(${dir * 100}%)`;   // park the new room off-screen
+  to.style.transform = `translateX(${dir * 100}%)`;   
   to.classList.add('on');
-  void to.offsetWidth;                                 // force the browser to apply it
+  void to.offsetWidth;                                
   to.style.transition = '';
-  from.style.transform = `translateX(${-dir * 100}%)`; // slide both
+  from.style.transform = `translateX(${-dir * 100}%)`; 
   to.style.transform = 'translateX(0)';
   current = next;
   setTimeout(() => {
     from.classList.remove('on');
     busy = false;
-    if (next === 0) playFolder();                      // replay folder text on arrival
-    if (next === 1) {                                  // corkboard
-      drawString();
-      if (!seenHint) { seenHint = true; showHint(); }  // drag hint, first visit only
-    }
+    if (next === 0) playFolder();                      
   }, 680);
 }
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
+let roomDragStart = null;
+$('app').addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0 || !e.target.closest('.room')) return;
+  if (e.target.closest('button, [role="button"], a')) return;
+  roomDragStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+});
+document.addEventListener('pointerup', e => {
+  if (!roomDragStart || e.pointerId !== roomDragStart.pointerId) return;
+  const deltaX = e.clientX - roomDragStart.x;
+  const deltaY = e.clientY - roomDragStart.y;
+  roomDragStart = null;
+  if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+  if (busy || document.body.classList.contains('lock')) return;
+  go(deltaX < 0 ? 1 : -1);
+});
+document.addEventListener('pointercancel', () => { roomDragStart = null; });
 addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    document.querySelectorAll('.ov.show').forEach(popup => closePopup(popup.id));
+    const openPopups = [...document.querySelectorAll('.ov.show')];
+    if (openPopups.length) closePopup(openPopups[openPopups.length - 1].id);
     return;
   }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -140,7 +193,7 @@ addEventListener('keydown', e => {
 });
 
 
-/* ---------- 7. ROOM 1: FOLDER TEXT ---------- */
+
 const folderText = $('folderText');
 const folderCopy = $('folderCopy');
 function prepareFolderLines() {
@@ -176,14 +229,14 @@ function prepareFolderLines() {
 prepareFolderLines();
 function playFolder() {
   folderText.classList.remove('go');
-  void folderText.offsetWidth;          // restart the animation
+  void folderText.offsetWidth;         
   folderText.classList.add('go');
 }
 
 
-/* ---------- 8. ROOM 2: CORKBOARD ---------- */
-let px = 0, py = 0;                     // board position on screen
-function clampBoard() {                 // stop the board leaving the screen
+// board position and movement
+let px = 0, py = 0;                    
+function clampBoard() {               
   const minX = Math.min(0, board.clientWidth  - pan.offsetWidth  * K);
   const minY = Math.min(0, board.clientHeight - pan.offsetHeight * K);
   px = Math.max(minX, Math.min(0, px));
@@ -196,23 +249,25 @@ function centerBoard() {
   clampBoard();
 }
 
-// The string runs through each memo's pin, in the order the memos appear in index.html.
-// A memo with data-string="no" is skipped.
+
 function drawString() {
   const pts = [...document.querySelectorAll('.note')]
     .filter(n => n.dataset.string !== 'no')
-    .map(n => [n.offsetLeft + n.offsetWidth / 2, n.offsetTop]);
-  $('line').setAttribute('points', pts.map(p => p.join(',')).join(' '));
+    .map(n => [n.offsetLeft + n.offsetWidth * 0.509, n.offsetTop + n.offsetHeight * 0.065]);
+  const points = pts.map(p => p.join(',')).join(' ');
+  $('line-outline').setAttribute('points', points);
+  $('line').setAttribute('points', points);
   $('strings').setAttribute('viewBox', `0 0 ${pan.offsetWidth} ${pan.offsetHeight}`);
   clampBoard();
 }
 
-// Drag to pan
+// drag to move the board
 let startX, startY, originX, originY, dragging = false;
 pan.addEventListener('pointerdown', e => {
   dragging = true; startX = e.clientX; startY = e.clientY; originX = px; originY = py;
+  playSound(sounds.drag);
   pan.classList.add('drag'); pan.setPointerCapture(e.pointerId);
-  setTimeout(() => $('t2').classList.remove('show'), 1200);   // hide drag hint once they drag
+  setTimeout(() => $('t2').classList.remove('show'), 1200);   // hide the hint after dragging
 });
 pan.addEventListener('pointermove', e => {
   if (!dragging) return;
@@ -221,7 +276,7 @@ pan.addEventListener('pointermove', e => {
 ['pointerup', 'pointercancel'].forEach(t =>
   pan.addEventListener(t, () => { dragging = false; pan.classList.remove('drag'); }));
 
-// Click (not drag) on a memo opens the big version
+
 let tapNote = null, tapX = 0, tapY = 0;
 pan.addEventListener('pointerdown', e => { tapNote = e.target.closest('.note'); tapX = e.clientX; tapY = e.clientY; });
 pan.addEventListener('pointerup', e => {
@@ -231,22 +286,21 @@ pan.addEventListener('pointerup', e => {
 document.querySelectorAll('.note').forEach(n =>
   n.addEventListener('keydown', e => { if (e.key === 'Enter') openNote(n); }));
 
-// Builds the big memo from the clicked one: its <h3> title + everything inside .note-full
+
 function openNote(note) {
   const big = $('bn');
   const pin = document.createElement('i'); pin.className = 'pin';
   const title = note.querySelector('h3').cloneNode(true);
   const paragraphs = [...note.querySelectorAll('.note-full p')].map(p => p.cloneNode(true));
   big.replaceChildren(pin, title, ...paragraphs);
-  // optional popup picture: data-img-large on the memo
+ 
   big.classList.toggle('has-img', !!note.dataset.imgLarge);
   big.style.backgroundImage = note.dataset.imgLarge ? `url("${note.dataset.imgLarge}")` : '';
   openPopup('noteov');
 }
 
 
-/* ---------- 9. SPOTLIGHT (mouse) ----------
-   The vignette (#vig) centres on the mouse. Touch screens keep it centred. */
+// follow the mouse with the vignette
 document.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;
   const v = $('vig');
@@ -255,9 +309,7 @@ document.addEventListener('pointermove', e => {
 });
 
 
-/* ---------- 10. IMAGES ----------
-   Any element with data-img="assets/file.png" gets that picture and drops its grey placeholder look.
-   Leave data-img="" to keep the placeholder. */
+
 document.querySelectorAll('[data-img]').forEach(el => {
   const url = el.dataset.img;
   if (!url) return;
@@ -266,7 +318,7 @@ document.querySelectorAll('[data-img]').forEach(el => {
 });
 
 
-/* ---------- 11. START ---------- */
+
 addEventListener('resize', () => { fit(); });
 fit();
 centerBoard();
